@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Hour Lyrics</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            
+            /* CORRECCIÓN: Ahora busca 'fondo.jpg' */
+            /* He bajado la oscuridad (0.4) para que la foto se vea más */
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('fondo.jpg');
+            
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* --- FONDO DE CORAZONES EN CASCADA --- */
+        .hearts-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; pointer-events: none; overflow: hidden;
+        }
+
+        .heart {
+            position: absolute;
+            top: -10vh; 
+            color: #ff3b3b;
+            opacity: 10000;
+            animation: fallDown linear infinite;
+        }
+
+        @keyframes fallDown {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- REPRODUCTOR --- */
+        audio {
+            margin-top: 20px; width: 80%; max-width: 400px; z-index: 10;
+        }
+
+        /* --- CONTENEDOR DE LETRAS --- */
+        #lyrics-container {
+            margin-top: 40px; padding-bottom: 100px; text-align: center;
+            width: 90%; max-width: 600px; position: relative; z-index: 5;
+        }
+
+        .lyric-line {
+            padding: 20px; margin: 15px 0; border-radius: 15px; 
+            font-size: 1.3rem;
+            color: #ffffff90; 
+            transition: all 0.6s ease; transform: scale(0.95);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Sombra para que se lea bien sobre cualquier foto */
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8); 
+        }
+
+        /* Estilo para la traducción */
+        .translation {
+            display: block;
+            margin-top: 5px;
+            font-size: 1rem;
+            color: #ffcc00;
+            font-style: italic;
+            opacity: 0.9;
+            text-shadow: 0 2px 4px rgba(0,0,0,1);
+        }
+
+        /* Efecto cuando la línea está activa */
+        .lyric-line.active {
+            color: #fff; 
+            background: rgba(0, 0, 0, 0.4); /* Fondo semitransparente */
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transform: scale(1.05); font-weight: bold;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.8);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            backdrop-filter: blur(3px);
+        }
+        
+        .lyric-line.active .translation {
+            opacity: 1;
+            text-shadow: 0 0 10px rgba(255, 200, 0, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="audioPlayer" controls>
+        <source src="cancion.mp3" type="audio/mpeg">
+        Tu navegador no soporta audio.
+    </audio>
+
+    <div id="lyrics-container"></div>
+    <div class="hearts-container" id="heartsBg"></div>
+
+    <script>
+        // DATOS
+        const lyricsData = [
+            { time: 15, text: "It was just two lovers", trans: "Eran solo dos amantes" },
+            { time: 17, text: "sittin' in the car, listening to Blonde", trans: "sentados en el auto, escuchando a Blonde" },
+            { time: 19, text: "Fallin' for each other", trans: "Enamorándonos" },
+            { time: 21, text: "pink and orange skies, feelin' super childish", trans: "cielos rosas y naranjas, sintiéndonos súper infantiles" },
+            { time: 23, text: "No Donald Glover, missed call from my mother", trans: "Sin Donald Glover, llamada perdida de mi mamá" },
+            { time: 27, text: "Like, 'Where you at tonight?' Got no alibi", trans: "Como '¿Dónde estás esta noche?', no tengo coartada" },
+            { time: 29, text: "I was all alone with the love of my life", trans: "Estaba solo con el amor de mi vida" },
+            { time: 34, text: "She's got glitter for skin, my radiant beam in the night", trans: "Tiene purpurina en la piel, mi rayo radiante en la noche" },
+            { time: 41, text: "I don't need no light to see you", trans: "No necesito luz para verte" },
+            { time: 46, text: "Shine", trans: "Brilla" },
+            { time: 50, text: "It's your golden hour (oh-ooh-oh)", trans: "Es tu hora dorada (oh-ooh-oh)" },
+            { time: 58, text: "You slow down time", trans: "Tú detienes el tiempo" },
+            { time: 65, text: "In your golden hour (oh-ooh-oh)", trans: "En tu hora dorada (oh-ooh-oh)" },
+            { time: 77, text: "we were just two lovers", trans: "éramos solo dos amantes" },
+            { time: 79, text: "Feet up on the dash, drivin' nowhere fast", trans: "Pies en el tablero, conduciendo rápido a ninguna parte" },
+            { time: 80, text: "Burnin' through the summer", trans: "Quemando el verano" },
+            { time: 82, text: "Radio on blast, make the moment last", trans: "Radio a todo volumen, haciendo que el momento dure" },
+            { time: 84, text: "She got solar power, minutes feel like hours", trans: "Ella tiene energía solar, los minutos parecen horas" },
+            { time: 88, text: "She knew she was the baddest, can you even imagine?", trans: "Sabía que era la más mala, ¿puedes imaginarlo?" },
+            { time: 90, text: "Fallin' like I did for the love of my life?", trans: "¿Enamorándome como lo hice del amor de mi vida?" },
+            { time: 95, text: "She's got glow on her face, a glorious look in her eyes", trans: "Tiene brillo en su cara, una mirada gloriosa en sus ojos" },
+            { time: 102, text: "My angel of light", trans: "Mi ángel de luz" },
+            { time: 105, text: "I was all alone with the love of my life", trans: "Estaba solo con el amor de mi vida" },
+            { time: 110, text: "She's got glitter for skin, my radiant beam in the night", trans: "Tiene purpurina en la piel, mi rayo radiante en la noche" },
+            { time: 117, text: "I don't need no light to see you", trans: "No necesito luz para verte" },
+            { time: 122, text: "Shine", trans: "Brilla" },
+            { time: 126, text: "It's your golden hour (oh-ooh-oh)", trans: "Es tu hora dorada (oh-ooh-oh)" },
+            { time: 130, text: "She's got glitter for skin, my radiant beam in the night", trans: "Tiene purpurina en la piel, mi rayo radiante en la noche" },
+            { time: 135, text: "You slow down time", trans: "Tú detienes el tiempo" },
+            { time: 141, text: "In your golden hour (oh-ooh-oh)", trans: "En tu hora dorada (oh-ooh-oh)" }
+        ];
+
+        lyricsData.sort((a, b) => a.time - b.time);
+
+        const lyricsContainer = document.getElementById('lyrics-container');
+        const audioPlayer = document.getElementById('audioPlayer');
+
+        lyricsData.forEach((line, index) => {
+            const container = document.createElement('div');
+            container.classList.add('lyric-line');
+            container.id = `line-${index}`;
+            
+            container.innerHTML = `
+                ${line.text}
+                <span class="translation">${line.trans}</span>
+            `;
+            
+            container.addEventListener('click', () => {
+                audioPlayer.currentTime = line.time;
+                audioPlayer.play();
+            });
+            lyricsContainer.appendChild(container);
+        });
+
+        audioPlayer.addEventListener('timeupdate', () => {
+            const currentTime = audioPlayer.currentTime;
+            
+            lyricsData.forEach((line, index) => {
+                const p = document.getElementById(`line-${index}`);
+                const nextTime = lyricsData[index + 1] ? lyricsData[index + 1].time : line.time + 6;
+
+                if (currentTime >= line.time && currentTime < nextTime) {
+                    p.classList.add('active');
+                    p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    p.classList.remove('active');
+                }
+            });
+        });
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤';
+            heart.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 25 + 10 + 'px';
+            heart.style.fontSize = size;
+            const duration = Math.random() * 3 + 3 + 's';
+            heart.style.animationDuration = duration;
+
+            document.getElementById('heartsBg').appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 6000);
+        }
+        setInterval(createHeart, 200);
+    </script>
+</body>
+</html>
